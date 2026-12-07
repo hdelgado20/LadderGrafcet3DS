@@ -109,7 +109,6 @@ AccessControlInfo:
     Break: 60
     OutputDebugString: 61
     ControlPerformanceCounter: 62
-  InterruptNumbers:
   ServiceAccessControl:
    - APT:U
    - ac:u
