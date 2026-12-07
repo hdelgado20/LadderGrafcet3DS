@@ -10,7 +10,6 @@ TitleInfo:
 Option:
   UseOnSD                 : true
   FreeProductCode         : true
-  MediaFootprint          : SDCard
   EnableCrypt             : false
   EnableCompress          : true
 
