@@ -1,0 +1,48 @@
+name: Compilar 3DS (.3dsx y .cia)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar librerías 3DS (libctru, citro2d, citro3d)
+        run: |
+          dkp-pacman -Syu --noconfirm 3ds-dev
+          apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates
+
+      - name: Compilar .3dsx
+        run: make
+
+      - name: Guardar .3dsx
+        uses: actions/upload-artifact@v4
+        with:
+          name: LadderGrafcet-3dsx
+          path: LadderGrafcet.3dsx
+
+      - name: Descargar makerom y bannertool
+        run: |
+          curl -L -o makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+          unzip -o makerom.zip makerom
+          curl -L -o bannertool.zip https://github.com/Steveice10/bannertool/releases/download/1.2.0/bannertool.zip
+          unzip -o bannertool.zip -d bt
+          cp bt/linux-x86_64/bannertool .
+          chmod +x makerom bannertool
+
+      - name: Crear .cia
+        run: |
+          ./bannertool makebanner -i banner.png -a audio.wav -o banner.bnr
+          ./bannertool makesmdh -s "Ladder y GRAFCET" -l "Editor y simulador Ladder + GRAFCET" -p "Yo" -i icon.png -o icon.icn
+          ./makerom -f cia -o LadderGrafcet.cia -elf LadderGrafcet.elf -rsf app.rsf -icon icon.icn -banner banner.bnr -exefslogo -target t
+
+      - name: Guardar .cia
+        uses: actions/upload-artifact@v4
+        with:
+          name: LadderGrafcet-cia
+          path: LadderGrafcet.cia
