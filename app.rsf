@@ -32,7 +32,6 @@ AccessControlInfo:
   EnableForceDebug        : false
   CanWriteSharedPage      : true
   CanUsePrivilegedPriority: false
-  CanUseNonAlphaNumeric   : true
   PermitMainFunctionArgument: true
   CanShareDeviceMemory    : true
   RunnableOnSleep         : false
