@@ -26,13 +26,14 @@ jobs:
           name: LadderGrafcet-3dsx
           path: LadderGrafcet.3dsx
 
-      - name: Descargar makerom y bannertool
+      - name: Descargar makerom y compilar bannertool
         run: |
-          curl -L -o makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+          apt-get install -y --no-install-recommends git build-essential
+          curl -fL -o makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
           unzip -o makerom.zip makerom
-          curl -L -o bannertool.zip https://github.com/Steveice10/bannertool/releases/download/1.2.0/bannertool.zip
-          unzip -o bannertool.zip -d bt
-          cp bt/linux-x86_64/bannertool .
+          git clone --recursive https://github.com/Steveice10/bannertool.git bt
+          make -C bt
+          cp "$(find bt/output -name bannertool -type f | head -n1)" bannertool
           chmod +x makerom bannertool
 
       - name: Crear .cia
