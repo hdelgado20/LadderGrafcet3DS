@@ -12,10 +12,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar librerías 3DS (libctru, citro2d, citro3d)
+      - name: Herramientas del sistema
+        run: apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates
+
+      - name: Comprobar / instalar librerías 3DS (libctru, citro2d, citro3d)
         run: |
-          dkp-pacman -Syu --noconfirm 3ds-dev
-          apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates
+          DKP="${DEVKITPRO:-/opt/devkitpro}"
+          if [ -f "$DKP/libctru/lib/libcitro2d.a" ]; then
+            echo "citro2d ya viene en la imagen, no hace falta instalar nada"
+          else
+            for i in 1 2 3 4 5; do
+              dkp-pacman -Sy --noconfirm --needed 3ds-dev && break
+              echo "Intento $i fallido, reintentando..."
+              sleep $((i * 20))
+            done
+          fi
+          ls "$DKP/libctru/lib" | grep citro || { echo "Faltan las librerías 3DS"; exit 1; }
 
       - name: Compilar .3dsx
         run: make
